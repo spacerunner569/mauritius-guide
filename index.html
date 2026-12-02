@@ -161,7 +161,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 </head>
 <body>
 <header>
-  <div class="brand"><h1>Mauritius</h1><span>Travel guide · Rs &amp; €</span></div>
+  <div class="brand"><h1>Mauritius</h1><span>Prices in € · Rs = local rupees</span></div>
   <div class="search"><input id="q" type="search" placeholder="Search places, food, stays…" autocomplete="off"></div>
 </header>
 <main id="main"></main>
@@ -190,19 +190,20 @@ const I={
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
 };
 
-// ── Currency: every price shown in Mauritian rupees (Rs) + euro (€) ──
+// ── Currency: every price shown in euro (€) first, Mauritian rupees (Rs) in brackets ──
 const RATE = { USD:46, EUR:50 };
 const fmtE = n => n<10 ? (Math.round(n*2)/2).toString() : n<100 ? Math.round(n).toString() : n<1000 ? (Math.round(n/5)*5).toString() : (Math.round(n/10)*10).toLocaleString('en-IE');
 function round(n){ if(n<20) return Math.round(n); if(n<200) return Math.round(n/5)*5; if(n<2000) return Math.round(n/10)*10; return Math.round(n/50)*50; }
 const fmt = n => round(n).toLocaleString('en-IN');
+// Euro first (what Naveen thinks in), Mauritian rupees in brackets (what price tags show).
 function px(str){
   if(!str) return '';
   return esc(str).replace(/(US\$|€|Rs\.?\s?)(\d[\d,]*)(?:\s?([–-])\s?(\d[\d,]*))?(\+)?/g,(m,cur,a,dash,b,plus)=>{
     const toMur = cur==='US$'?RATE.USD : cur==='€'?RATE.EUR : 1;
     const n1 = parseFloat(a.replace(/,/g,''))*toMur, n2 = b? parseFloat(b.replace(/,/g,''))*toMur : null;
+    const eur = cur==='€' ? `€${a}${b?'–'+b:''}` : `€${fmtE(n1/RATE.EUR)}${n2!=null?'–'+fmtE(n2/RATE.EUR):''}`;
     const mur = toMur===1 ? `Rs ${a}${b?'–'+b:''}` : `Rs ${fmt(n1)}${n2!=null?'–'+fmt(n2):''}`;
-    const inr = `€${fmtE(n1/RATE.EUR)}${n2!=null?'–'+fmtE(n2/RATE.EUR):''}`;
-    return `${mur}${plus||''} <span class="inr">(≈ ${inr}${plus||''})</span>`;
+    return `${eur}${plus||''} <span class="inr">(${mur}${plus||''})</span>`;
   });
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -248,7 +249,7 @@ function placeCard(p){
     <div class="body">
       <h3>${esc(p.name)}</h3>
       <div class="meta">${esc(p.region)} · ${esc(p.cat)}</div>
-      <p class="short">${esc(p.short)}</p>
+      <p class="short">${px(p.short)}</p>
       <span class="price">${p.cost==='Free'?'Free entry':px(p.cost)}</span>${im.note?'<span class="pill glass" style="margin-left:6px;font-size:10.5px">Similar view</span>':''}
     </div>
   </div>`;
@@ -258,7 +259,7 @@ function renderPlaces(){
   const regions=[...new Set(PLACES.map(p=>p.region))];
   const chips=[['all','All'],['popular','★ Popular'],['hidden','◆ Hidden gems'],['fav','♥ Saved'],...regions.map(r=>['r:'+r,r])];
   let list=PLACES.filter(p=> filter==='all' || (filter==='fav'?favs.has(p.id): filter.startsWith('r:')? p.region===filter.slice(2) : p.type===filter)).filter(matches);
-  const hero = (!search && filter==='all') ? `<div class="hero"><img src="${IMAGES.ileauxcerfs.src}" alt=""><div class="t"><small>Indian Ocean</small><h2>Discover Mauritius</h2><p>${PLACES.length} places · tap a card for details, the map icon for Google Maps</p></div></div>` : '';
+  const hero = (!search && filter==='all') ? `<div class="hero"><img src="${IMAGES.ileauxcerfs.src}" alt=""><div class="t"><small>Welcome to Mauritius</small><h2>Hi Naveen 👋</h2><p>${PLACES.length} places · tap a card for details, the map icon for Google Maps</p></div></div>` : '';
   return `${hero}<div class="chips">${chips.map(([k,l])=>`<button class="chip ${filter===k?'on':''}" onclick="filter='${qa(k)}';render()">${esc(l)}</button>`).join('')}</div>
   ${list.map(placeCard).join('') || `<div class="empty">${filter==='fav'?'Tap ♥ on a place to save it here.':'No matches.'}</div>`}`;
 }
@@ -360,22 +361,22 @@ function renderSim(){
   <div class="sec">Options</div>
   ${SIMS.options.map(o=>`<div class="card"><h3>${esc(o.name)}</h3>
     <span class="price">${px(o.price)}</span>
-    <p class="short"><b>Where:</b> ${esc(o.where)}</p><p class="short">${esc(o.note)}</p>
+    <p class="short"><b>Where:</b> ${px(o.where)}</p><p class="short">${px(o.note)}</p>
     <button class="btn alt" onclick="openUrl('${o.url}')">${I.link} Website</button></div>`).join('')}
   <button class="btn teal" onclick="openUrl(mapUrl('Sir Seewoosagur Ramgoolam International Airport'))">${I.map} Airport (SIM counters in arrivals)</button>
-  <div class="sec">Set up on your iPhone</div><div class="card"><ul class="tips">${SIMS.pixel.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  <div class="sec">Set up on your iPhone</div><div class="card"><ul class="tips">${SIMS.pixel.map(t=>`<li>${px(t)}</li>`).join('')}</ul></div>`;
 }
 
 function renderInfo(){
   const credits=Object.entries(IMAGES).map(([k,v])=>`<li><b>${esc((PLACES.find(p=>p.id===k)||{}).name||k.replace('car_','Car: '))}</b> — ${esc(v.artist||'Unknown')}, ${esc(v.lic)}${v.note?' ('+esc(v.note)+')':''}</li>`).join('');
   return `<div class="sec" style="margin-top:6px">Currency converter</div>
-  <div class="card"><div class="conv"><label>Rs</label><input id="cMur" type="number" inputmode="decimal" value="1000" oninput="conv('mur')"></div>
-  <div class="conv"><label>€</label><input id="cInr" type="number" inputmode="decimal" oninput="conv('inr')"></div>
-  <p class="small" style="margin:8px 0 0">Rate used: €1 ≈ Rs ${RATE.EUR}. Check today's rate in your bank app before big payments.</p></div>
+  <div class="card"><div class="conv"><label>€</label><input id="cInr" type="number" inputmode="decimal" value="20" oninput="conv('inr')"></div>
+  <div class="conv"><label>Rs</label><input id="cMur" type="number" inputmode="decimal" oninput="conv('mur')"></div>
+  <p class="small" style="margin:8px 0 0">Rate used: €1 ≈ Rs ${RATE.EUR}. In Mauritius you pay in rupees — check today's rate in Revolut or your bank app before big payments.</p></div>
   ${ESSENTIALS.filter(matches).map(e=>`<div class="sec">${e.i} ${esc(e.t)}</div><div class="card"><ul class="tips">${e.items.map(t=>`<li>${px(t)}</li>`).join('')}</ul>
     ${e.tel?e.tel.map(([l,n])=>`<button class="btn" style="background:var(--coral)" onclick="openUrl('tel:${n}')">${I.phone} ${l}</button>`).join(''):''}</div>`).join('')}
   <div class="sec">Sample itineraries</div>
-  ${ITINERARIES.map(it=>`<div class="card"><h3>${esc(it.t)}</h3><ul class="tips">${it.days.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>`).join('')}
+  ${ITINERARIES.map(it=>`<div class="card"><h3>${esc(it.t)}</h3><ul class="tips">${it.days.map(d=>`<li>${px(d)}</li>`).join('')}</ul></div>`).join('')}
   <div class="sec">Packing checklist</div>
   <div class="card">${PACKING.map((p,i)=>`<label class="check ${packed.has(i)?'done':''}"><input type="checkbox" ${packed.has(i)?'checked':''} onchange="pack(${i})"><span>${esc(p)}</span></label>`).join('')}</div>
   <div class="sec">Photo credits</div>
@@ -410,7 +411,7 @@ function render(){
   renderNav();
   const y=window.scrollY;
   document.getElementById('main').innerHTML = {places:renderPlaces,food:renderFood,stay:renderStay,car:renderCar,sim:renderSim,prep:renderPrep,info:renderInfo}[tab]();
-  if(tab==='info') conv('mur');
+  if(tab==='info') conv('inr');
   window.scrollTo(0,y);
 }
 

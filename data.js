@@ -339,7 +339,7 @@ const SIMS = {
 
 const ESSENTIALS = [
   { t:'Money', i:'💵', items:[
-    'Currency: Mauritian Rupee (Rs / MUR). Approx rates used in this app: €1 ≈ Rs 50 (Rs 1,000 ≈ €20), US$1 ≈ Rs 46. Use the converter below for exact sums.',
+    'Currency: Mauritian rupee (Rs / MUR). You pay in rupees, but this app shows every price in euro first with the rupee price in brackets, so you can match price tags. Use the converter above for exact sums.',
     'ATMs (MCB, SBM, Absa) are everywhere; cards accepted in hotels, malls, supermarkets.',
     'Carry cash for street food, markets, beach vans, boat jetties and parking.',
     'Tipping is not compulsory; 5–10% in restaurants is appreciated.'
